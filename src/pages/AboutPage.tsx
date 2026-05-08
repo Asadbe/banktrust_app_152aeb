@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 const timeline = [
   {
     year: '1998',
-    title: 'Основание банка',
+    title: 'Основание банка Asadbeka',
     desc: 'BankTrust был основан группой финансистов в Москве. Первый офис открылся на Финансовой улице, 1.',
   },
   {
