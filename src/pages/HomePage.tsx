@@ -94,6 +94,42 @@ interface LoanApplicationForm {
   notes: string
 }
 
+const natureGallery = [
+  {
+    title: 'Северные айсберги',
+    description: 'Холодные оттенки льда и чистая линия горизонта',
+    src: 'https://images.unsplash.com/photo-1543470388-80a8f5281639?ixlib=rb-4.1.0&auto=format&fit=crop&w=1200&q=85',
+    className: 'md:col-span-2 lg:col-span-5 lg:row-span-2',
+  },
+  {
+    title: 'Горное озеро',
+    description: 'Спокойная вода среди природного ландшафта',
+    src: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?ixlib=rb-4.1.0&auto=format&fit=crop&w=900&q=85',
+    className: 'lg:col-span-4',
+  },
+  {
+    title: 'Ледяные пики',
+    description: 'Рельеф гор и снежные вершины',
+    src: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-4.1.0&auto=format&fit=crop&w=900&q=85',
+    className: 'lg:col-span-3',
+  },
+  {
+    title: 'Природная бухта',
+    description: 'Скалы, вода и мягкий северный свет',
+    src: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?ixlib=rb-4.1.0&auto=format&fit=crop&w=900&q=85',
+    className: 'lg:col-span-3',
+  },
+  {
+    title: 'Белые ледники',
+    description: 'Фактура льда в крупном природном масштабе',
+    src: 'https://images.unsplash.com/photo-1484506730629-29bfeee38346?ixlib=rb-4.1.0&auto=format&fit=crop&w=900&q=85',
+    className: 'lg:col-span-4',
+  },
+]
+
+const buildResponsiveImageSet = (src: string) =>
+  [480, 768, 900, 1200].map(width => `${src.replace(/([?&])w=\d+/, `$1w=${width}`)} ${width}w`).join(', ')
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 const formatCurrency = (v: number) =>
   new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(v)
@@ -178,6 +214,71 @@ function CurrencyTicker({ rates }: { rates: CurrencyRate[] }) {
         ))}
       </div>
     </div>
+  )
+}
+
+// ─── Nature Gallery ──────────────────────────────────────────────────────────
+function NatureGallery() {
+  return (
+    <section className="py-24 bg-card/40 border-y border-white/5">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+          className="mb-12"
+        >
+          <p className="text-accent text-sm font-semibold uppercase tracking-widest mb-3">Галерея</p>
+          <div className="flex items-end justify-between gap-4 flex-wrap">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground" style={{ fontFamily: 'var(--font-heading)' }}>
+              Айсберги и природа
+            </h2>
+            <p className="max-w-md text-sm text-muted-foreground leading-relaxed">
+              Визуальная подборка с ледяными фактурами, горными пейзажами и спокойными природными сценами.
+            </p>
+          </div>
+          <Separator className="mt-6 opacity-30" />
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 auto-rows-[260px] sm:auto-rows-[300px] lg:auto-rows-[210px] gap-5">
+          {natureGallery.map((item, i) => (
+            <motion.figure
+              key={item.title}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, ease: 'easeOut', delay: i * 0.08 }}
+              className={cn('relative overflow-hidden rounded-2xl border border-white/7 bg-muted group', item.className)}
+            >
+              <img
+                src={item.src}
+                srcSet={buildResponsiveImageSet(item.src)}
+                alt={item.title}
+                loading="lazy"
+                decoding="async"
+                sizes="(min-width: 1024px) 42vw, (min-width: 768px) 50vw, 100vw"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                onError={e => {
+                  e.currentTarget.onerror = null
+                  e.currentTarget.style.display = 'none'
+                  if (e.currentTarget.parentElement) {
+                    e.currentTarget.parentElement.style.background = 'linear-gradient(135deg,hsl(var(--muted)),hsl(var(--primary)/0.25),hsl(var(--accent)/0.16))'
+                  }
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/88 via-background/24 to-transparent" />
+              <figcaption className="absolute inset-x-0 bottom-0 p-5">
+                <h3 className="text-base font-bold text-foreground" style={{ fontFamily: 'var(--font-heading)' }}>
+                  {item.title}
+                </h3>
+                <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{item.description}</p>
+              </figcaption>
+            </motion.figure>
+          ))}
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -534,6 +635,9 @@ export default function HomePage() {
 
       {/* ── CURRENCY TICKER ──────────────────────────────────────────── */}
       <CurrencyTicker rates={rates} />
+
+      {/* ── NATURE GALLERY ───────────────────────────────────────────── */}
+      <NatureGallery />
 
       {/* ── FEATURED PRODUCTS ────────────────────────────────────────── */}
       <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
